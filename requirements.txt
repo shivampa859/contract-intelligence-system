@@ -1,0 +1,11 @@
+streamlit
+pymupdf
+langchain
+langchain-core
+langchain-text-splitters
+langchain-google-genai
+google-genai
+sentence-transformers
+torch
+chromadb
+python-dotenv
