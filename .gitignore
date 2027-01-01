@@ -1,16 +1,41 @@
-# Environment
+# Environment & Secrets
 .env
+.env.*
+!.env.example
+*.pem
+*.key
 .venv/
 venv/
 __pycache__/
 *.py[cod]
 
+# Governance, Agents & Local Evaluation
+AGENTS.md
+SKILL.md
+.agents/
+tests/
+eval/
+
 # Local data and vector store
+data/
 data/uploads/*
 data/processed/*
 !data/uploads/.gitkeep
 !data/processed/.gitkeep
 chroma_db/
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+*.db-wal
+*.db-shm
+
+# JS / Build / Logs
+node_modules/
+.next/
+dist/
+build/
+*.log
 
 # OS
 .DS_Store

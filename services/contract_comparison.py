@@ -1,6 +1,7 @@
 """Two-contract comparison service."""
 
 import json
+import re
 from config.settings import LEGAL_DISCLAIMER, PROCESSED_DIR
 from rag.prompt_templates import COMPARISON_PROMPT
 from rag.rag_pipeline import format_context, get_llm
@@ -33,6 +34,22 @@ def _get_contract_context(doc_id: str) -> tuple[str, str]:
     return name, format_context(chunks)
 
 
+_BR_TAG_RE = re.compile(r"(?:\s*<br\s*/?>\s*)+", re.IGNORECASE)
+
+
+def _clean_comparison_markdown(text: str) -> str:
+    """Normalize literal HTML <br> tags so Streamlit renders clean markdown."""
+    if not text:
+        return ""
+    cleaned_lines: list[str] = []
+    for line in text.splitlines():
+        if line.lstrip().startswith("|"):
+            cleaned_lines.append(_BR_TAG_RE.sub("; ", line))
+        else:
+            cleaned_lines.append(_BR_TAG_RE.sub("\n", line))
+    return "\n".join(cleaned_lines)
+
+
 def compare_contracts(doc_id_a: str, doc_id_b: str) -> dict:
     """Compare two uploaded contracts and return a structured difference analysis."""
     doc_a_name, doc_a_context = _get_contract_context(doc_id_a)
@@ -50,6 +67,6 @@ def compare_contracts(doc_id_a: str, doc_id_b: str) -> dict:
     return {
         "doc_a_name": doc_a_name,
         "doc_b_name": doc_b_name,
-        "comparison": extract_text_content(response.content),
+        "comparison": _clean_comparison_markdown(extract_text_content(response.content)),
         "disclaimer": LEGAL_DISCLAIMER,
     }
